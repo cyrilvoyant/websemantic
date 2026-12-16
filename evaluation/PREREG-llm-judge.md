@@ -75,3 +75,9 @@ The Gemini judge is dropped: its free quota (20 requests per day) makes the 2016
 Its 17 judgements are kept in the private reserve, declared and not used. The study has one judge, the model chosen and
 run by the co-authors under the rule above; the decision rule, step 2 and the sensitivity analysis are unchanged. Limit:
 with one judge, its own biases cannot be separated from the agreement with the annotators.
+
+## Amendment, 16 December 2026: Gemini judge restored (decision of Cyril Voyant, no agreement computed)
+
+Cyril Voyant chose to pay for the Google API (paid tier, about 10 euros). The Gemini judge is restored and the study keeps
+two judges from two providers, as first planned; the 17 judgements already obtained are kept (same prompts). The
+previous amendment (one judge) is withdrawn; everything else is unchanged.

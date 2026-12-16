@@ -5,8 +5,8 @@ apply <judge>       annotate every F000/F010 answer of the main comparison (four
 report              calibration of every judge against the two annotators (Jaccard, kappa)
 export              blind prompt files for the second judge, run by co-authors (judge_runner.py); id key kept private
 import <judge> <results.jsonl>   store the second judge's output like the API judges
-API judges gemini-3.8-flash and magistral-medium-latest were dropped (free quotas, see the plan); the judge is run by
-the co-authors (export / import). Keys are read from the environment or the
+Judges: gemini-3.8-flash (API, paid tier) and a second judge run by the co-authors (export / import);
+magistral-medium-latest was dropped (free quota, see the plan). Keys are read from the environment or the
 private .env, never printed.
 Outputs (private): benchmark-reserve/judge/<judge>/<campaign folder>/<answer file>.json
 """
@@ -227,13 +227,18 @@ def import_results(judge, results):
     print(judge, dict(n))
 
 
-def run(judge, files):
-    done = Counter()
-    for i, rel in enumerate(files, 1):
+def run(judge, files, parallel=4):
+    """A few calls at a time (paid tier); every answer file is independent and cached."""
+    from concurrent.futures import ThreadPoolExecutor
+    done, i = Counter(), [0]
+    def one(rel):
         rec = judge_file(judge, rel)
         done["ok" if rec.get("labels") else "missing"] += 1
-        if i % 20 == 0:
-            print(judge, i, "/", len(files), dict(done), flush=True)
+        i[0] += 1
+        if i[0] % 20 == 0:
+            print(judge, i[0], "/", len(files), dict(done), time.strftime("%H:%M"), flush=True)
+    with ThreadPoolExecutor(parallel) as ex:
+        list(ex.map(one, files))
     print(judge, "finished", dict(done), flush=True)
 
 
