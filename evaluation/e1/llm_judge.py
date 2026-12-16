@@ -5,7 +5,8 @@ apply <judge>       annotate every F000/F010 answer of the main comparison (four
 report              calibration of every judge against the two annotators (Jaccard, kappa)
 export              blind prompt files for the second judge, run by co-authors (judge_runner.py); id key kept private
 import <judge> <results.jsonl>   store the second judge's output like the API judges
-API judge: gemini-3.8-flash (magistral-medium-latest dropped, see the plan). Keys are read from the environment or the
+API judges gemini-3.8-flash and magistral-medium-latest were dropped (free quotas, see the plan); the judge is run by
+the co-authors (export / import). Keys are read from the environment or the
 private .env, never printed.
 Outputs (private): benchmark-reserve/judge/<judge>/<campaign folder>/<answer file>.json
 """

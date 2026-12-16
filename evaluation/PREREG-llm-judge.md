@@ -68,3 +68,10 @@ therefore runs step 2 only (one prompt file) and its calibration is computed on 
   (5/13 = 0.38); the comparison uses exact fractions. Step 2 for an API judge refuses to start otherwise.
 - Fact: the free Google API limits `gemini-3.8-flash` to 20 requests per day; 17 answers were judged (14:06 to 14:26),
   then every call was refused. Calibration paused; no agreement computed.
+
+## Amendment, 16 December 2026: one judge (decision of Cyril Voyant, no agreement computed)
+
+The Gemini judge is dropped: its free quota (20 requests per day) makes the 2016 prompts impossible within the schedule.
+Its 17 judgements are kept in the private reserve, declared and not used. The study has one judge, the model chosen and
+run by the co-authors under the rule above; the decision rule, step 2 and the sensitivity analysis are unchanged. Limit:
+with one judge, its own biases cannot be separated from the agreement with the annotators.
