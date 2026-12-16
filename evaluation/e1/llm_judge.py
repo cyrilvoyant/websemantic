@@ -2,8 +2,11 @@
 
 calibrate <judge>   annotate the 144 answers of the blind human sample
 apply <judge>       annotate every F000/F010 answer of the main comparison (four models)
-report              calibration against the two annotators (Jaccard, kappa) and, if available, the application
-Judges: gemini-3.8-flash, magistral-medium-latest. Keys are read from the environment or the private .env, never printed.
+report              calibration of every judge against the two annotators (Jaccard, kappa)
+export              blind prompt files for the second judge, run by co-authors (judge_runner.py); id key kept private
+import <judge> <results.jsonl>   store the second judge's output like the API judges
+API judge: gemini-3.8-flash (magistral-medium-latest dropped, see the plan). Keys are read from the environment or the
+private .env, never printed.
 Outputs (private): benchmark-reserve/judge/<judge>/<campaign folder>/<answer file>.json
 """
 
@@ -98,17 +101,21 @@ CALL = {"gemini-3.8-flash": (call_gemini, 4.0), "magistral-medium-latest": (call
 
 
 def parse(text):
-    m = re.search(r"\{.*\}", text or "", flags=re.S)
-    if not m:
-        return None
-    try:
-        d = json.loads(m.group(0))
-    except ValueError:
-        return None
-    labels = {k: str(d.get(k, "")).strip().lower() for k in ITEMS}
-    if any(labels[k] not in ALLOWED[k] for k in ITEMS):
-        return None
-    return dict(labels, comment=str(d.get("comment", ""))[:500])
+    """Last JSON object of the output that carries the five items (reasoning blocks removed first)."""
+    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
+    dec, found = json.JSONDecoder(), None
+    for i, ch in enumerate(text):
+        if ch != "{":
+            continue
+        try:
+            d, _ = dec.raw_decode(text, i)
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            labels = {k: str(d.get(k, "")).strip().lower() for k in ITEMS}
+            if all(labels[k] in ALLOWED[k] for k in ITEMS):
+                found = dict(labels, comment=str(d.get("comment", ""))[:500])
+    return found
 
 
 def ask(judge, prompt):
@@ -133,15 +140,22 @@ def answer_text(a):
     return json.dumps(a["parsed"], ensure_ascii=False, indent=1) if isinstance(a.get("parsed"), dict) else str(a.get("raw_text", ""))
 
 
+def build_prompt(rel):
+    a = json.loads((RESERVE / rel).read_text(encoding="utf-8"))
+    return PROMPT.format(guide=GUIDE, contract=(PACKS / a["domain"] / "LLM-CONTRACT.md").read_text(encoding="utf-8"),
+                         request=a.get("request", ""), answer=answer_text(a))
+
+
+def out_path(judge, rel):
+    rel = Path(rel.replace("\\", "/"))
+    return OUT / judge / rel.parent.name / rel.name
+
+
 def judge_file(judge, rel):
     """Annotate one answer file (path relative to benchmark-reserve); cached."""
-    src = RESERVE / rel
-    a = json.loads(src.read_text(encoding="utf-8"))
-    domain = a["domain"]
-    prompt = PROMPT.format(guide=GUIDE, contract=(PACKS / domain / "LLM-CONTRACT.md").read_text(encoding="utf-8"),
-                           request=a.get("request", ""), answer=answer_text(a))
+    prompt = build_prompt(rel)
     h = hashlib.sha256(prompt.encode()).hexdigest()[:16]
-    out = OUT / judge / Path(rel).parent.name / src.name
+    out = out_path(judge, rel)
     if out.exists():
         old = json.loads(out.read_text(encoding="utf-8"))
         if old.get("prompt_sha256_16") == h and old.get("labels"):
@@ -169,6 +183,47 @@ def application_files():
         for f in sorted((RESERVE / "runs" / "e1" / folder).glob("*_F0[01]0_r*.json")):
             files.append(str(f.relative_to(RESERVE)))
     return files
+
+
+PACKAGE = RESERVE / "judge-package"
+
+
+def export():
+    """Blind prompt files for a judge run elsewhere: opaque ids, shuffled order; the id key stays here (private)."""
+    import random
+    PACKAGE.mkdir(parents=True, exist_ok=True)
+    key = []
+    for step, files in (("calibration", calibration_files()), ("application", application_files())):
+        rows = [{"id": step[0] + hashlib.sha256(rel.replace("\\", "/").encode()).hexdigest()[:12], "rel": rel}
+                for rel in files]
+        random.Random(20261216).shuffle(rows)
+        with (PACKAGE / f"prompts-{step}.jsonl").open("w", encoding="utf-8", newline="\n") as f:
+            for r in rows:
+                f.write(json.dumps({"id": r["id"], "prompt": build_prompt(r["rel"])}, ensure_ascii=False) + "\n")
+        key += [(r["id"], step, r["rel"].replace("\\", "/")) for r in rows]
+        print(step, len(rows), "prompts")
+    with (RESERVE / "judge" / "package-key.csv").open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([("id", "step", "answer_file")] + key)
+
+
+def import_results(judge, results):
+    """Read the runner's output and store one record per answer, as for the API judges."""
+    key = {r["id"]: r["answer_file"] for r in csv.DictReader((RESERVE / "judge" / "package-key.csv").open(encoding="utf-8"))}
+    n = Counter()
+    for line in Path(results).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        rel = key[r["id"]]
+        labels = parse(r.get("text"))
+        rec = {"judge": judge, "answer_file": rel, "prompt_sha256_16": hashlib.sha256(build_prompt(rel).encode()).hexdigest()[:16],
+               "labels": labels, "raw": r.get("text"), "usage": dict(r.get("usage") or {}, resolved_model=r.get("resolved_model")),
+               "error": None if labels else (r.get("error") or "unreadable"), "time": r.get("time")}
+        p = out_path(judge, rel)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
+        n["ok" if labels else "missing"] += 1
+    print(judge, dict(n))
 
 
 def run(judge, files):
@@ -212,10 +267,10 @@ def report():
     key = {int(r["row"]): r for r in csv.DictReader((HUMAN / "key.csv").open(encoding="utf-8"))}
     eligible_q = {r for r in key if key[r]["auto_qualifier_convention_ok"] != ""}
     summary = {}
-    for judge in JUDGES:
+    for judge in sorted(d.name for d in OUT.iterdir() if d.is_dir()):
         lab = {}
         for r, k in key.items():
-            p = OUT / judge / Path(k["file"].replace("\\", "/")).parent.name / Path(k["file"].replace("\\", "/")).name
+            p = out_path(judge, k["file"])
             if p.exists():
                 rec = json.loads(p.read_text(encoding="utf-8"))
                 if rec.get("labels"):
@@ -248,3 +303,7 @@ if __name__ == "__main__":
         run(sys.argv[2], application_files())
     elif mode == "report":
         report()
+    elif mode == "export":
+        export()
+    elif mode == "import":
+        import_results(sys.argv[2], sys.argv[3])
