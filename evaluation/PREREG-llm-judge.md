@@ -40,11 +40,12 @@ first annotator revised the workbook after seeing the scorer; judges from the sa
 ## Amendment, 16 December 2026, before any judgement by the second judge
 
 `magistral-medium-latest` could not be used: the free Mistral API answered "rate limit exceeded" to every call, for every
-Mistral model, between 14:00 and 14:06 (no judgement obtained). The second judge will be an open-weight model run by the
-co-authors of the Università di Corsica on their own hardware (vLLM, temperature 0). Selection rule, fixed before any
-call: one open-weight instruct model of at least 30 billion parameters, from none of the families evaluated or already
-judging (Qwen, Mistral AI, Google); the first model run is the one reported, whatever its calibration. It receives the
-same blind prompt and nothing else: no paper, no retrieval, no system prompt, no fine-tuning. Prompts, opaque ids and
-instructions: `evaluation/e1/llm_judge.py export`, `evaluation/e1/judge_runner.py`; exact model name, revision and vLLM
-version are recorded with the results. `gemini-3.8-flash` is
+Mistral model, between 14:00 and 14:06 (no judgement obtained). The second judge will be a model chosen and run by the
+co-authors of the Università di Corsica, locally (vLLM) or through an online API (decision of Cyril Voyant,
+16 December 2026). Selection rule, fixed before any call: one model of at least 30 billion parameters with a dated
+version (open weights preferred), from none of the families evaluated or already judging (Qwen, Mistral AI, Google);
+the first model run is the one reported, whatever its calibration. It receives the same blind prompt through an API and
+nothing else: no paper, no retrieval, no system prompt, no web search or tools, no fine-tuning; temperature 0 unless the
+model refuses the parameter (then recorded). Prompts, opaque ids and instructions: `evaluation/e1/llm_judge.py export`,
+`evaluation/e1/judge_runner.py`; exact model name and version, provider or hardware are recorded with the results. `gemini-3.8-flash` is
 unchanged; its calibration started at 14:06. Decision rule and analyses unchanged.
