@@ -88,3 +88,10 @@ Calibration result: `gemini-3.8-flash` not retained by the rule above (premature
 reference 0.38). Reason given for the change: the two annotators are not experts of all three codes, so their annotation
 is no longer used as a gate. Step 2 is run for the Gemini judge although it was not retained; its calibration is kept as
 computed. The second judge is unchanged.
+
+## Decision, 16 December 2026, before any result of step 2 (Cyril Voyant)
+
+Whatever their results, the paper reports both LLM judges (Gemini and the co-authors' judge) on the main comparison: share
+of answers judged premature and judged incorrect with and without the contract, per model, and the agreement between the
+two judges. The human annotation is not used in the paper (annotators judged too biased, not experts of all three codes);
+it stays in the repository with its plan.
