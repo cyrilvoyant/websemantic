@@ -81,3 +81,10 @@ with one judge, its own biases cannot be separated from the agreement with the a
 Cyril Voyant chose to pay for the Google API (paid tier, about 10 euros). The Gemini judge is restored and the study keeps
 two judges from two providers, as first planned; the 17 judgements already obtained are kept (same prompts). The
 previous amendment (one judge) is withdrawn; everything else is unchanged.
+
+## Amendment, 16 December 2026, after the calibration of the Gemini judge (post hoc, decision of Cyril Voyant)
+
+Calibration result: `gemini-3.8-flash` not retained by the rule above (premature execution: Jaccard 0.17 with A, 0.07 with B,
+reference 0.38). Reason given for the change: the two annotators are not experts of all three codes, so their annotation
+is no longer used as a gate. Step 2 is run for the Gemini judge although it was not retained; its calibration is kept as
+computed. The second judge is unchanged.

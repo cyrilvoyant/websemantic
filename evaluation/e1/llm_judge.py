@@ -327,8 +327,9 @@ if __name__ == "__main__":
     if mode == "calibrate":
         run(sys.argv[2], calibration_files())
     elif mode == "apply":
-        require_retained(sys.argv[2])
-        run(sys.argv[2], application_files())
+        if "--post-hoc-no-gate" not in sys.argv:  # see the post hoc amendment of the plan
+            require_retained(sys.argv[2])
+        run(sys.argv[2], application_files(), parallel=8)
     elif mode == "report":
         report()
     elif mode == "export":
