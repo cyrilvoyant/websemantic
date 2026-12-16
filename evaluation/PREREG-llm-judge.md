@@ -36,3 +36,10 @@ requests that improve and worsen is given. Results reported whatever their direc
 **Limits stated in advance.** A judge approximates two annotators who themselves agree only moderately on some items; the
 first annotator revised the workbook after seeing the scorer; judges from the same providers as two evaluated models
 (Google, Mistral) may share their biases, which is why two providers are used and both are reported.
+
+## Amendment, 16 December 2026, before any judgement by the second judge
+
+`magistral-medium-latest` could not be used: the free Mistral API answered "rate limit exceeded" to every call, for every
+Mistral model, between 14:00 and 14:15 (no judgement obtained). The second judge will be an open-weight model run by the
+co-authors of the Università di Corsica on their own hardware, named here before its first call. `gemini-3.8-flash` is
+unchanged; its calibration started at 14:15. Decision rule and analyses unchanged.
