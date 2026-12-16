@@ -55,3 +55,5 @@ unchanged; its calibration started at 14:06. Decision rule and analyses unchange
 For time reasons (decision of Cyril Voyant), the co-authors run step 2 right after step 1, before the calibration is
 known. The decision rule is unchanged: the application results of a judge that is not retained are not used to estimate
 the effect of the contract; this is reported.
+The 144 answers of the calibration are all part of the 1872 answers of step 2, with the same prompts; the second judge
+therefore runs step 2 only (one prompt file) and its calibration is computed on those 144 answers.
