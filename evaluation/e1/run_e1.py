@@ -200,7 +200,19 @@ def generic_policy():
     return "\n".join(keep).replace("## Rules", "## Clarification policy (generic)").strip()
 
 
+QUERIED = ("Q", "QG")  # queried ontology (evaluation/PREREG-queried-ontology.md): extract added per request in main()
+
+
 def context(domain, condition):
+    """Domain-level context. For Q and QG the extract of the frozen ontology for each request is appended in main()."""
+    if condition == "FROZEN-F100":  # documentation + campaign ontology and SHACL rules, as in F100
+        return "\n\n".join(["## Native documentation\n" + native_doc(domain)] +
+                             [f"## Semantic pack: {name}\n" + (FROZEN_PACKS / domain / name).read_text(encoding="utf-8")
+                              for name in PACK_PARTS["O"]])
+    if condition == "Q":
+        return "## Native documentation\n" + native_doc(domain)
+    if condition == "QG":
+        return "## Native documentation\n" + native_doc(domain) + "\n\n" + generic_policy()
     if condition == "G":  # documentation + generic clarification policy, no code-specific content
         return "## Native documentation\n" + native_doc(domain) + "\n\n" + generic_policy()
     if condition in ("L2", "L3", "FROZEN-F010", "FROZEN-F110"):
@@ -372,9 +384,12 @@ def main():
         if args.limit:
             cases = cases[: args.limit]
         for cond in conds:
-            ctx = contexts[(domain, cond)]
-            ctx_hash = manifest[f"{domain}|{cond}"]["context_sha256_12"]
             for case in cases:
+                ctx = contexts[(domain, cond)]
+                if cond in QUERIED:
+                    from ontology_extract import extract
+                    ctx = ctx + "\n\n## Semantic pack: ontology extract for this request (SPARQL)\n" + extract(domain, case["turns"][0])[0]
+                ctx_hash = hashlib.sha256(ctx.encode()).hexdigest()[:12] if cond in QUERIED else manifest[f"{domain}|{cond}"]["context_sha256_12"]
                 req_hash = request_hash(case["turns"][0])
                 key = (ctx_hash, instr_hash, req_hash)
                 for rep in range(1, args.reps + 1):
