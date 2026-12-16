@@ -49,3 +49,9 @@ nothing else: no paper, no retrieval, no system prompt, no web search or tools, 
 model refuses the parameter (then recorded). Prompts, opaque ids and instructions: `evaluation/e1/llm_judge.py export`,
 `evaluation/e1/judge_runner.py`; exact model name and version, provider or hardware are recorded with the results. `gemini-3.8-flash` is
 unchanged; its calibration started at 14:06. Decision rule and analyses unchanged.
+
+## Amendment, 16 December 2026, before any call by the second judge
+
+For time reasons (decision of Cyril Voyant), the co-authors run step 2 right after step 1, before the calibration is
+known. The decision rule is unchanged: the application results of a judge that is not retained are not used to estimate
+the effect of the contract; this is reported.
