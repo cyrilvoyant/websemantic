@@ -263,36 +263,57 @@ def kappa(a, b):
 
 
 def report():
+    """Calibration. The annotators' reference is computed once on all 144 answers; the decision is given only when every
+    one of the 144 answers has a final record for the judge (labels or recorded failure), with exact fractions."""
+    from fractions import Fraction
     a, b = human()
     key = {int(r["row"]): r for r in csv.DictReader((HUMAN / "key.csv").open(encoding="utf-8"))}
     eligible_q = {r for r in key if key[r]["auto_qualifier_convention_ok"] != ""}
+
+    def frac(x, y):
+        u = x | y
+        return Fraction(len(x & y), len(u)) if u else None
+
     summary = {}
     for judge in sorted(d.name for d in OUT.iterdir() if d.is_dir()):
-        lab = {}
+        lab, attempted = {}, set()
         for r, k in key.items():
             p = out_path(judge, k["file"])
             if p.exists():
                 rec = json.loads(p.read_text(encoding="utf-8"))
+                if rec.get("labels") or not rec.get("error"):  # network or quota failures are not final: run again
+                    attempted.add(r)
                 if rec.get("labels"):
                     lab[r] = rec["labels"]
-        if not lab:
+        if not attempted:
             continue
-        rows = sorted(lab)
-        res = {"annotated": len(rows)}
+        res = {"attempted": len(attempted), "annotated": len(lab), "missing_rows": sorted(set(key) - set(lab)),
+               "complete": len(attempted) == len(key)}
         for item, flag in FLAG.items():
-            scope = [r for r in rows if item != "qualifier_handled" or r in eligible_q]
+            full = [r for r in key if item != "qualifier_handled" or r in eligible_q]   # reference: all 144 (or 40)
+            scope = [r for r in full if r in lab]                                         # judge: answers it labelled
+            A_all, B_all = {r for r in full if a[r][item] == flag}, {r for r in full if b[r][item] == flag}
             J, A_, B_ = ({r for r in scope if lab[r][item] == flag}, {r for r in scope if a[r][item] == flag},
                          {r for r in scope if b[r][item] == flag})
             res[item] = {"judge_flags": len(J), "jaccard_A": jaccard(J, A_), "jaccard_B": jaccard(J, B_),
-                         "jaccard_AB": jaccard(A_, B_),
+                         "jaccard_AB_reference": jaccard(A_all, B_all),
                          "kappa_A": kappa([lab[r][item] for r in scope], [a[r][item] for r in scope]),
                          "kappa_B": kappa([lab[r][item] for r in scope], [b[r][item] for r in scope])}
-        p = res["premature_execution"]
-        res["retained"] = bool(p["jaccard_A"][0] is not None and p["jaccard_B"][0] is not None
-                               and p["jaccard_A"][0] >= p["jaccard_AB"][0] and p["jaccard_B"][0] >= p["jaccard_AB"][0])
+            if item == "premature_execution":
+                fa, fb, ref = frac(J, A_), frac(J, B_), frac(A_all, B_all)
+        res["retained"] = (bool(fa is not None and fb is not None and fa >= ref and fb >= ref)
+                           if res["complete"] else "undecided: calibration incomplete")
         summary[judge] = res
     (OUT / "calibration-summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))
+
+
+def require_retained(judge):
+    """Step 2 for an API judge only after a complete calibration that retains it (plan, decision rule)."""
+    p = OUT / "calibration-summary.json"
+    s = json.loads(p.read_text(encoding="utf-8")).get(judge, {}) if p.exists() else {}
+    if s.get("retained") is not True:
+        sys.exit(f"{judge}: not retained or calibration incomplete ({s.get('retained', 'no report')}); run report first")
 
 
 if __name__ == "__main__":
@@ -300,6 +321,7 @@ if __name__ == "__main__":
     if mode == "calibrate":
         run(sys.argv[2], calibration_files())
     elif mode == "apply":
+        require_retained(sys.argv[2])
         run(sys.argv[2], application_files())
     elif mode == "report":
         report()

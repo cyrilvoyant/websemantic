@@ -57,3 +57,14 @@ known. The decision rule is unchanged: the application results of a judge that i
 the effect of the contract; this is reported.
 The 144 answers of the calibration are all part of the 1872 answers of step 2, with the same prompts; the second judge
 therefore runs step 2 only (one prompt file) and its calibration is computed on those 144 answers.
+
+## Amendment, 16 December 2026, after the review by Codex (no calibration result known)
+
+- Overlap declared: the 144 calibration answers belong to the 1872 answers of step 2. Step 2 is reported on the 1872
+  answers and, as a sensitivity analysis, on the 1728 others, with counts per request and per context.
+- Same prompt, same label: for an answer of the calibration, the label obtained in step 1 is reused in step 2 (both judges).
+- Decision: taken only when every one of the 144 answers has a final record (labels, or an output still unreadable after
+  one retry); network and quota failures are run again. The annotators' reference is the Jaccard index on all 144 answers
+  (5/13 = 0.38); the comparison uses exact fractions. Step 2 for an API judge refuses to start otherwise.
+- Fact: the free Google API limits `gemini-3.8-flash` to 20 requests per day; 17 answers were judged (14:06 to 14:26),
+  then every call was refused. Calibration paused; no agreement computed.
