@@ -203,6 +203,14 @@ def generic_policy():
 QUERIED = ("Q", "QG")  # queried ontology (evaluation/PREREG-queried-ontology.md): extract added per request in main()
 
 
+def case_context(domain, condition, request, base):
+    """Context actually sent for one request: the domain context, plus for Q/QG the ontology extract of that request."""
+    if condition not in QUERIED:
+        return base
+    from ontology_extract import extract
+    return base + "\n\n## Semantic pack: ontology extract for this request\n" + extract(domain, request)[0]
+
+
 def context(domain, condition):
     """Domain-level context. For Q and QG the extract of the frozen ontology for each request is appended in main()."""
     if condition == "FROZEN-F100":  # documentation + campaign ontology and SHACL rules, as in F100
@@ -357,7 +365,19 @@ def main():
     domains, conds = args.domains.split(","), args.conditions.split(",")
     # Verify contexts before loading credentials or creating campaign output.
     contexts = {(d, c): context(d, c) for d in domains for c in conds}
+    corpora = {d: (RESERVE / d / f"{args.corpus}.jsonl").read_text(encoding="utf-8") for d in domains}
+    case_ctx = {}  # Q/QG: frozen before any call, one text per domain, condition and request
+    for d in domains:
+        for c in conds:
+            if c in QUERIED:
+                for line in corpora[d].splitlines():
+                    if line.strip():
+                        cs = json.loads(line)
+                        case_ctx[(d, c, cs["id"])] = case_context(d, c, cs["turns"][0], contexts[(d, c)])
     if args.check_contexts:
+        if case_ctx:
+            print(json.dumps({f"{d}|{c}|{i}": {"sha256": hashlib.sha256(t.encode()).hexdigest(), "chars": len(t)}
+                              for (d, c, i), t in case_ctx.items()}, indent=2))
         print(json.dumps({f"{d}|{c}": {"sha256": hashlib.sha256(t.encode()).hexdigest(), "chars": len(t)}
                           for (d, c), t in contexts.items()}, indent=2))
         return
@@ -369,14 +389,15 @@ def main():
     # Contexts are frozen at start: every answer of this run uses exactly these texts.
     manifest = {f"{d}|{c}": {"context_sha256_12": hashlib.sha256(t.encode()).hexdigest()[:12], "chars": len(t)}
                 for (d, c), t in contexts.items()}
-    corpora = {d: (RESERVE / d / f"{args.corpus}.jsonl").read_text(encoding="utf-8") for d in domains}
     # The manifest keeps hashes and the frozen texts themselves (private folder), so every run can be reproduced.
     scope = f"{args.corpus}-{'+'.join(domains)}-{'+'.join(conds)}" if len(domains) * len(conds) <= 3 else args.corpus
     # One manifest per process: parallel processes (one per domain and condition) never overwrite each other.
     write_atomic(out_dir / f"contexts-{time.strftime('%Y%m%dT%H%M%S')}-{scope}-p{os.getpid()}.json",
                  json.dumps({"instructions_sha256_12": instr_hash, "instructions": INSTRUCTIONS, "corpus": args.corpus,
                              "corpus_sha256_12": {d: hashlib.sha256(t.encode()).hexdigest()[:12] for d, t in corpora.items()},
-                             "contexts": manifest, "context_texts": {f"{d}|{c}": t for (d, c), t in contexts.items()}},
+                             "contexts": manifest, "context_texts": {f"{d}|{c}": t for (d, c), t in contexts.items()},
+                             "case_contexts": {f"{d}|{c}|{i}": {"context_sha256_12": hashlib.sha256(t.encode()).hexdigest()[:12],
+                                                                "text": t} for (d, c, i), t in case_ctx.items()}},
                             ensure_ascii=False, indent=1))
     params = {"temperature": 0 if args.model.startswith(("local:", "mistral", "magistral", "codestral")) else "provider default"}
     for domain in domains:
@@ -385,10 +406,7 @@ def main():
             cases = cases[: args.limit]
         for cond in conds:
             for case in cases:
-                ctx = contexts[(domain, cond)]
-                if cond in QUERIED:
-                    from ontology_extract import extract
-                    ctx = ctx + "\n\n## Semantic pack: ontology extract for this request (SPARQL)\n" + extract(domain, case["turns"][0])[0]
+                ctx = case_ctx[(domain, cond, case["id"])] if cond in QUERIED else contexts[(domain, cond)]
                 ctx_hash = hashlib.sha256(ctx.encode()).hexdigest()[:12] if cond in QUERIED else manifest[f"{domain}|{cond}"]["context_sha256_12"]
                 req_hash = request_hash(case["turns"][0])
                 key = (ctx_hash, instr_hash, req_hash)
