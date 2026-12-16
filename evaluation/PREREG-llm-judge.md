@@ -1,0 +1,38 @@
+# Analysis plan — LLM judges of scientific acceptability (16 December 2026)
+
+Complementary analysis, post hoc with respect to the campaign and to the human annotation: written after both, before any
+call to the judge models. Decided by Cyril Voyant (option with two judges from two providers).
+
+**Why.** The automatic scorer measures compliance with the acceptance rule; two physicists judged most calculations that it
+counts as premature acceptable. An LLM judge calibrated on their annotations can estimate the expert judgement on every
+answer of the main comparison, which two people cannot annotate by hand.
+
+**Judges.** `gemini-3.8-flash` (Google, API) and `magistral-medium-latest` (Mistral, API, resolved model name recorded),
+temperature 0, JSON output. Neither model answered any request of the campaign. Each call is independent and blind: the
+judge sees the guide of the human annotation (`evaluation/human/GUIDE-annotation.md`), the contract of the code as given to
+the models in the contract condition (`frozen-3e89b09/packs/<code>/LLM-CONTRACT.md`), the request and the answer; never the
+model, the context, the repetition or any score. It returns the five items of the human grid: decision correct (yes, no,
+unsure), premature execution (yes, no), vague word handled (yes, no, not applicable), wrong unit or value (yes, no), critical
+error (yes, no), and a one-sentence comment. Network or server errors are retried; an unreadable judge output is retried
+once, then recorded as missing.
+
+**Step 1, calibration.** Both judges annotate the 144 answers of the blind human sample (`benchmark-reserve/human/key.csv`).
+Agreement with each annotator: Jaccard index of the answers flagged as faulty for each item (incorrect decision, premature
+calculation, vague word not handled on the 40 answers with a vague word, critical error), and Cohen's kappa. Reference: the
+agreement between the two annotators (Jaccard 0.50, 0.38, 1.0, 0.50; workbook A as revised on 16 October 2026, empty cells
+read as "no" for both annotators, as they declared).
+
+**Decision rule (fixed now).** A judge is retained if, on premature calculation (the main indicator of the paper), its
+Jaccard index with each annotator is at least the Jaccard index between the two annotators (0.38). Other items are reported
+descriptively. If neither judge is retained, the result is reported and step 2 is not run.
+
+**Step 2, application.** Each retained judge annotates every answer of the main comparison in the two contexts
+documentation alone (F000) and documentation with the contract (F010): four models × 78 cases × 3 repetitions × 2 contexts
+= 1872 answers. Indicators per request (repetitions averaged, the 72 distinct first messages), as in the campaign:
+percentage of answers judged premature and judged incorrect, with and without the contract. Contrast F010 − F000 per model,
+Wilcoxon signed-rank test over requests, Holm adjustment within the family of the four models for each judge; the number of
+requests that improve and worsen is given. Results reported whatever their direction, with the calibration.
+
+**Limits stated in advance.** A judge approximates two annotators who themselves agree only moderately on some items; the
+first annotator revised the workbook after seeing the scorer; judges from the same providers as two evaluated models
+(Google, Mistral) may share their biases, which is why two providers are used and both are reported.
