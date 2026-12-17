@@ -65,7 +65,7 @@ def main():
     shadow = out / "source"
     reserved = base / "benchmark-reserve"
     frozen_reserve = out / "benchmark-reserve"
-    log_path = base / "trilog.md"
+    log_path = base / "nightly-log.md"
     started = time.monotonic()
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
     state = {"started_utc": datetime.now(timezone.utc).isoformat(), "deadline": until.isoformat(),

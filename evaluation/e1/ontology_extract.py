@@ -106,7 +106,7 @@ def extract(code, request):
 
     # 4. qualitative words and their conventions, segment by segment: a convention is given only for a parameter matched
     #    in the same coordinated segment as the word (split on punctuation and coordinating "et", "ou", "mais");
-    #    a word without such a parameter is given alone, with no proposed value (review by Codex, 16 December 2026).
+    #    a word without such a parameter is given alone, with no proposed value (corrected after review, 16 December 2026).
     segments = [" " + " ".join(words(seg)) + " " for seg in re.split(r"[,;.:!?()]|\bet\b|\bou\b|\bmais\b", norm(request))]
     for term in g.subjects(RDF.type, WS.QualitativeTerm):
         forms = [" " + " ".join(words(lab)) + " " for lab in labels(g, term) if words(lab)]

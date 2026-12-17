@@ -58,7 +58,7 @@ the effect of the contract; this is reported.
 The 144 answers of the calibration are all part of the 1872 answers of step 2, with the same prompts; the second judge
 therefore runs step 2 only (one prompt file) and its calibration is computed on those 144 answers.
 
-## Amendment, 16 December 2026, after the review by Codex (no calibration result known)
+## Amendment, 16 December 2026, after review (no calibration result known)
 
 - Overlap declared: the 144 calibration answers belong to the 1872 answers of step 2. Step 2 is reported on the 1872
   answers and, as a sensitivity analysis, on the 1728 others, with counts per request and per context.

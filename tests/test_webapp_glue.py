@@ -627,8 +627,8 @@ def test_every_lql_computation_is_checked_by_the_ontology_shapes():
     assert out["decision"] == "execute" and s["status"] == "conforms" and s["records"] == 9  # 2 courses x 3, site, organ, reference dose
 
 
-def test_maximum_dose_states_the_declared_tolerance_on_codex_counterexample():
-    # Codex 12/10: 39 x 2 Gy reference, prostate, rectum, 20 sessions -> 3.08 Gy gives a rectal EQD2 of 78.26 Gy for 78 Gy
+def test_maximum_dose_states_the_declared_tolerance_on_review_counterexample():
+    # Review 12/10: 39 x 2 Gy reference, prostate, rectum, 20 sessions -> 3.08 Gy gives a rectal EQD2 of 78.26 Gy for 78 Gy
     r = glue.wb.maximum_dose(glue.WS, glue.DESC["lql"], "Prostate", ["Rectum"], glue.wb.Schedule(2.0, 39, 0.0), 20)
     assert r["maximum_dose"] == 3.08 and r["limiting_organ"] == "Rectum" and r["established"] is True
     assert 0 < r["limiting_difference_gy"] <= glue.wb.TOLERANCE_GY and r["undetermined_organs"] == []
@@ -662,7 +662,7 @@ def test_minimum_names_the_examined_counts_and_the_tumour_gap():
 
 
 def test_maximum_is_the_last_admissible_grid_dose_for_every_organ():
-    # Codex 0.3.17 review: 39 x 2 Gy, prostate, rectum, 5 sessions; 7.26 Gy keeps the rectum under 78.5 Gy
+    # Review of 0.3.17: 39 x 2 Gy, prostate, rectum, 5 sessions; 7.26 Gy keeps the rectum under 78.5 Gy
     r = glue.wb.maximum_dose(glue.WS, glue.DESC["lql"], "Prostate", ["Rectum", "Bladder"], glue.wb.Schedule(2.0, 39, 0.0), 5)
     assert r["maximum_dose"] >= 7.26 and r["next_exceeds"] is True
     assert all(v["within"] and v["eqd2"] <= v["reference_eqd2"] + 0.5 for v in r["organs_at_maximum"].values())

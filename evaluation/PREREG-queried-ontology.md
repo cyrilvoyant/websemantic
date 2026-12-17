@@ -21,7 +21,7 @@ text only (domain and first turn, never the expected answer):
    segment as the word (segments split on punctuation and on "et", "ou", "mais"); in a segment containing a negation
    ("pas", "ne", "non", "sans", "jamais", "aucun") the word is given without convention.
 Serialised as Turtle. Over the 138 requests of the three corpora: 1.0k to 4.5k characters (full ontology 30k to 118k), six
-conventions in all. Rule 4 was corrected after the review by Codex (16 December 2026), before any call: the first version
+conventions in all. Rule 4 was corrected after review (16 December 2026), before any call: the first version
 added every convention of a word whatever the parameter (for example a traffic value for "peu d'accidents"). The rule is
 fixed now and not tuned after any answer.
 
