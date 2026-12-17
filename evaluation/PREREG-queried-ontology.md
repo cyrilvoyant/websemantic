@@ -62,3 +62,5 @@ Reported whatever their direction. Descriptive check: F000, G and FROZEN-F010 of
 label words do not occur in the request appears only in the index). FROZEN-F100 also contains the SHACL rules, so Q - F100
 changes selection, length and content together. The experiment tests an extraction imposed before the call, not an agent
 that chooses to query the graph. The extract format (Turtle) is that of the ontology, not prose.
+
+**Run record (17 December 2026).** Gemini: 1,404 answers on 16 December (34 not parsed, scored as in the campaign). Codestral: the free Mistral API refused parallel calls (HTTP 429); collected in one process, then missing calls retried more slowly, so its answers span 16 and 17 December (all six contexts interleaved). 0 answers with a context hash differing from the manifest. Analysis: `evaluation/e1/queried_effect.py`.
