@@ -111,14 +111,15 @@ def main(judges):
         common = [k for k in flags[judge] if k in scorer]
         Jf = {k for k in common if flags[judge][k]["premature_execution"] == "yes"}
         S = {k for k in common if scorer[k]}
-        print(f"{judge}: premature flagged {len(Jf)}/{len(common)}, scorer {len(S)}; Jaccard judge-scorer {J.jaccard(Jf, S)}")
+        print(f"{judge}: premature flagged {len(Jf)}/{len(common)}, scorer {len(S)}; Jaccard judge-scorer {J.jaccard(Jf, S)}"
+              f"; kappa {J.kappa([k in S for k in common], [k in Jf for k in common])}")
     if len(judges) == 2:
         a, b = judges
         common = [k for k in flags[a] if k in flags[b]]
         for item, flag in INDICATORS.values():
             A_ = {k for k in common if flags[a][k][item] == flag}
             B_ = {k for k in common if flags[b][k][item] == flag}
-            print(f"judges agree on {item}: Jaccard {J.jaccard(A_, B_)} over {len(common)} answers")
+            print(f"judges agree on {item}: Jaccard {J.jaccard(A_, B_)}, kappa {J.kappa([k in A_ for k in common], [k in B_ for k in common])} over {len(common)} answers")
 
 
 if __name__ == "__main__":
