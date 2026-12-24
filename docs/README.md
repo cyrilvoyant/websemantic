@@ -23,8 +23,8 @@
 | [pyrcel-contract-definitions.md](pyrcel-contract-definitions.md) | pyrcel definitions |
 | [annotation-grid.md](annotation-grid.md) | Grid used to annotate the answers of the evaluation |
 
-`tls-reference.md` and the files in `ontology/` are generated from the descriptors and keep the language of the
-descriptors (French), which is also the language of the evaluation contexts.
+`tls-reference.md` and the TLS files in `ontology/` are generated from the descriptor and keep its language (French),
+which is also the language of the evaluation contexts. The other files in `ontology/` are written by hand.
 
 ## Study records
 

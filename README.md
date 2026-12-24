@@ -30,8 +30,9 @@ to install, in English or French, on a computer or a phone.
 ## One description, four views
 
 Each code is described once, in a descriptor ([example](descriptors/tls/descriptor.yaml)): its parameters, canonical
-units, bounds, defaults, qualitative conventions and tasks. WebSemantic derives four artefacts from it, to reduce inconsistencies between
-their definitions.
+units, bounds, defaults, qualitative conventions and tasks. Four artefacts go with it. The contract and the FAIR tables are generated from
+the descriptor and the validator reads it directly. The ontology is written by hand, except the TLS vocabulary, which is generated; a test
+checks that every concept named in a descriptor exists with the same unit.
 
 | Artefact | What it holds | Used by |
 |---|---|---|
@@ -136,7 +137,8 @@ contract to the documentation reduced premature calculations from 26 to 6 % (Mis
 
 Definitions live in the descriptors ([TLS](descriptors/tls/descriptor.yaml),
 [LQL-Equiv](descriptors/lqlequiv/descriptor.yaml), [pyrcel](descriptors/pyrcel/descriptor.yaml)); the contracts,
-ontology files and metadata are generated from them.
+the FAIR tables and the TLS vocabulary are generated from them. The ontology core, its LQL-Equiv and pyrcel extensions and the SHACL
+shapes are written by hand.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m pip install -e ".[dev,tls]"

@@ -14,10 +14,12 @@ python -m ruff check src
 All tests must pass and `ruff` must report no error on `src/`. A new function or behaviour comes with a test in
 `tests/`; a fixed bug comes with a regression test.
 
-## Descriptors are the single source
+## Descriptors are the reference
 
-Contracts, ontology extensions, SHACL rules and FAIR tables are generated from `descriptors/`. After changing a
-descriptor or `ontology/core.ttl`, regenerate and check:
+Contracts, FAIR tables and the TLS vocabulary are generated from `descriptors/`. `ontology/core.ttl`, the LQL-Equiv and
+pyrcel extensions and `ontology/shapes.ttl` are written by hand: when a parameter changes, change its concept too
+(`tests/test_ontology_matches_descriptors.py` compares names and units). After changing a descriptor or the ontology,
+regenerate and check:
 
 ```bash
 python tools/build_semantic_pack.py
