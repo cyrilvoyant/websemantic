@@ -1,7 +1,7 @@
 # WebSemantic
 
-Software-agnostic semantic layer for scientific codes (research prototype). One descriptor per code is compiled into
-three documents: a readable contract for language models, an ontology with SHACL rules, and FAIR metadata. A
+Software-agnostic semantic layer for scientific codes (research prototype). Each code receives one descriptor
+and three documents: a readable contract for language models, an ontology with SHACL rules, and FAIR metadata. A
 deterministic validator checks the scenario a model proposes (values, units, origins, acceptances) before the
 unchanged code runs, and the outputs are stored with quantity, unit, origin, provenance and validity limits.
 
